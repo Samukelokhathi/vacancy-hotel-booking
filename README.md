@@ -1,6 +1,5 @@
 # 🏨 Vacancy Hotels --- Full-Stack Hotel Booking Application
-
-[`<img src="https://socialify.git.ci/Samukelokhathi/vacancy-hotel-booking/image?language=1&owner=1&name=1&stargazers=1&theme=Light" alt="vacancy-hotel-booking" width="640" height="320" />`](https://socialify.git.ci/Samukelokhathi/vacancy-hotel-booking/image?language=1&owner=1&name=1&stargazers=1&theme=Light)
+<img src="https://socialify.git.ci/Samukelokhathi/vacancy-hotel-booking/image?language=1&owner=1&name=1&stargazers=1&theme=Light" alt="vacancy-hotel-booking" width="640" height="320" />
 
 Vacancy Hotels is a full-stack hotel booking application built with
 React, TypeScript, Node.js, Express, and PostgreSQL. The platform allows
