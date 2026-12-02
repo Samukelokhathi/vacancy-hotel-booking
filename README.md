@@ -367,3 +367,4 @@ PostgreSQL database.
     https://github.com/Samukelokhathi/vacancy-hotel-booking
 -   🔗 **Frontend README:** `frontend/README.md`
 -   🔗 **Backend README:** `backend/README.md`
+-   🔗 **Vacancy Docs:** `https://drive.google.com/file/d/1TtpRQTw0kwssqgdWTr8dPe1sWiUwtvpv/view?usp=sharing`
