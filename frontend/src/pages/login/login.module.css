@@ -1,60 +1,15 @@
-/* Login page */
-
-.page {
-  display: flex;
-  justify-content: center;
-  padding: 48px var(--page-pad) 72px;
-  background: var(--surface-alt);
-  min-height: calc(100vh - 81px);
-}
-
-.card {
-  width: 100%;
-  max-width: 568px;
-  align-self: flex-start;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-}
-
-.cardHead {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 64px;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.body {
-  padding: 28px 24px 32px;
-}
-
-.title {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.subtitle {
-  margin: 0 0 24px;
-  color: var(--muted);
-  font-size: 15px;
-}
+/* Login-only extras. The base look (page, card, logo...) comes from
+   ../register/registerPage.module.css so both pages match. */
 
 /* Guest / Admin switch */
 .toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-bottom: 24px;
+  width: 100%;
   padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--line-soft);
+  background: rgba(0, 0, 0, 0.25);
 }
 
 .toggleButton {
@@ -65,47 +20,36 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
 }
 
 .toggleButton:hover {
-  color: var(--ink);
+  color: #fff;
+}
+
+.toggleButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .toggleActive {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #222;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.submit {
-  width: 100%;
-  margin-top: 4px;
-}
-
-.error {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: #fff1ee;
-  color: var(--danger);
-  font-size: 14px;
+.toggleActive:hover {
+  color: #222;
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin: 8px 0;
+  margin: 4px 0;
   font-size: 12px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .divider::before,
@@ -113,20 +57,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--line);
-}
-
-.switchText {
-  margin: 0;
-  text-align: center;
-  font-size: 15px;
-  color: var(--muted);
-}
-
-.switchLink {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .googleWrap {
@@ -136,17 +67,4 @@
 
 .googleWrap:empty {
   display: none;
-}
-
-@media (max-width: 640px) {
-  .page {
-    padding: 0;
-    background: var(--surface);
-  }
-
-  .card {
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
 }

@@ -1,5 +1,6 @@
 import { Input } from "../../components/inputs/input";
 import Button from "../../components/button/button";
+import VideoBackground from "../../components/videoBackground/videoBackground";
 import styles from "./registerPage.module.css";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -12,6 +13,9 @@ import {
   registerUser,
   type RegisterFormData,
 } from "../../store/registerSlice";
+
+// the file lives in frontend/public/videos, so Vite serves it from "/videos/..."
+const VIDEO_SRC = "/videos/hotel_promo.mp4";
 
 function Register() {
   const dispatch = useDispatch<AppDispatch>();
@@ -41,17 +45,23 @@ function Register() {
   };
 
   return (
-    <div className={styles.page}>
-      <section className={styles.card}>
-        <h1 className={styles.cardHead}>Sign up</h1>
+    <>
+      <VideoBackground src={VIDEO_SRC} />
 
-        <div className={styles.body}>
-          <h2 className={styles.title}>Welcome to Vacancy</h2>
-          <p className={styles.subtitle}>
-            Create an account to book hotels and manage your stays.
-          </p>
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <NavLink to="/home" className={styles.logo}>
+            Vacancy Hotels
+          </NavLink>
 
-          <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.welcomeText}>
+            <h1 className={styles.title}>Create your account</h1>
+            <p className={styles.subtitle}>
+              Register to book hotels and manage your stays.
+            </p>
+          </div>
+
+          <form className={styles.card} onSubmit={handleSubmit}>
             <div className={styles.row}>
               <Input
                 id="name"
@@ -119,23 +129,19 @@ function Register() {
               disabled={isLoading}
               className={styles.submit}
             >
-              {isLoading ? "Creating account..." : "Agree and continue"}
+              {isLoading ? "Creating account..." : "Sign up"}
             </Button>
 
-            <div className={styles.divider}>
-              <span>or</span>
-            </div>
-
-            <p className={styles.switchText}>
-              Already have an account?{" "}
-              <NavLink to="/login" className={styles.switchLink}>
-                Log in
+            <p className={styles.registerText}>
+              Already registered?{" "}
+              <NavLink to="/login" className={styles.registerLink}>
+                Sign in
               </NavLink>
             </p>
           </form>
         </div>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 

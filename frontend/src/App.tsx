@@ -38,12 +38,14 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/home" replace />} />
 
-      {/* every page shares the light header + footer */}
+      {/* full-screen video pages: no navbar or footer */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      {/* every other page shares the light header + footer */}
       <Route element={<Layout />}>
         <Route path="/home" element={<HomePage />} />
         <Route path="/hotels/:id" element={<HotelDetailsPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<RegisterPage />} />
         <Route path="/payment/verify" element={<PaymentVerifyPage />} />
 
         <Route element={<ProtectedRoute />}>

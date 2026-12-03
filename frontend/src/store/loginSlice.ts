@@ -40,6 +40,16 @@ const fetchUser = async (token: string): Promise<User> => {
   return response.data;
 };
 
+// true when the saved token's expiry time has passed (checked without calling the API)
+const isTokenExpired = (token: string): boolean => {
+  try {
+    const { exp } = jwtDecode<{ exp?: number }>(token);
+    return exp !== undefined && exp * 1000 <= Date.now();
+  } catch {
+    return true; // unreadable token
+  }
+};
+
 // saves the token, then loads the user (normal login and Google login both use it)
 const finishLogin = async (token: string): Promise<User> => {
   // saved first, so the axios interceptor can attach it to the next request
@@ -106,6 +116,12 @@ export const getLoggedInUser = createAsyncThunk<
 
     if (!token) {
       return rejectWithValue("No logged-in user");
+    }
+
+    // an expired token would only make the server answer 401, so skip the request
+    if (isTokenExpired(token)) {
+      localStorage.removeItem("token");
+      return rejectWithValue("Session expired");
     }
 
     try {

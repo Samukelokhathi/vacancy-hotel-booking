@@ -5,12 +5,18 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { Input } from "../../components/inputs/input";
 import Button from "../../components/button/button";
-import styles from "./login.module.css";
+import VideoBackground from "../../components/videoBackground/videoBackground";
+// base look is shared with the Register page, login.module.css only adds the extras
+import styles from "../register/registerPage.module.css";
+import extra from "./login.module.css";
 
 import type { RootState, AppDispatch } from "../../store/store";
 import { login, logout } from "../../store/loginSlice";
 
 type Mode = "client" | "admin";
+
+// the file lives in frontend/public/videos, so Vite serves it from "/videos/..."
+const VIDEO_SRC = "/videos/hotel_promo.mp4";
 
 function Login() {
   const dispatch = useDispatch<AppDispatch>();
@@ -74,23 +80,29 @@ function Login() {
   const message = formError || error;
 
   return (
-    <div className={styles.page}>
-      <section className={styles.card}>
-        <h1 className={styles.cardHead}>Log in</h1>
+    <>
+      <VideoBackground src={VIDEO_SRC} />
 
-        <div className={styles.body}>
-          <h2 className={styles.title}>
-            {mode === "admin" ? "Admin sign in" : "Welcome back to Vacancy"}
-          </h2>
-          <p className={styles.subtitle}>
-            {mode === "admin"
-              ? "Manage hotels, rooms and reservations."
-              : "Sign in to book your next stay."}
-          </p>
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <NavLink to="/home" className={styles.logo}>
+            Vacancy Hotels
+          </NavLink>
+
+          <div className={styles.welcomeText}>
+            <h1 className={styles.title}>
+              {mode === "admin" ? "Admin sign in" : "Welcome back"}
+            </h1>
+            <p className={styles.subtitle}>
+              {mode === "admin"
+                ? "Manage hotels, rooms and reservations."
+                : "Sign in to book your next stay."}
+            </p>
+          </div>
 
           {/* Guest / Admin switch */}
           <div
-            className={styles.toggle}
+            className={extra.toggle}
             role="tablist"
             aria-label="Account type"
           >
@@ -98,8 +110,8 @@ function Login() {
               type="button"
               role="tab"
               aria-selected={mode === "client"}
-              className={`${styles.toggleButton} ${
-                mode === "client" ? styles.toggleActive : ""
+              className={`${extra.toggleButton} ${
+                mode === "client" ? extra.toggleActive : ""
               }`}
               onClick={() => changeMode("client")}
             >
@@ -109,8 +121,8 @@ function Login() {
               type="button"
               role="tab"
               aria-selected={mode === "admin"}
-              className={`${styles.toggleButton} ${
-                mode === "admin" ? styles.toggleActive : ""
+              className={`${extra.toggleButton} ${
+                mode === "admin" ? extra.toggleActive : ""
               }`}
               onClick={() => changeMode("admin")}
             >
@@ -118,7 +130,7 @@ function Login() {
             </button>
           </div>
 
-          <form className={styles.form} onSubmit={handleSubmit}>
+          <form className={styles.card} onSubmit={handleSubmit}>
             <Input
               id="email"
               name="email"
@@ -149,32 +161,32 @@ function Login() {
               disabled={isLoading}
               className={styles.submit}
             >
-              {isLoading ? "Signing in..." : "Continue"}
+              {isLoading ? "Signing in..." : "Sign in"}
             </Button>
 
             {/* Google is for guests only */}
             {mode === "client" && (
               <>
-                <div className={styles.googleWrap}>
+                <div className={extra.googleWrap}>
                   {/* <GoogleLogin
                     onSuccess={handleGoogle}
                     onError={() =>
                       setFormError("Google sign-in failed. Please try again.")
                     }
-                    theme="outline"
+                    theme="filled_black"
                     shape="pill"
                     text="continue_with"
                     width="300"
                   /> */}
                 </div>
 
-                <div className={styles.divider}>
+                <div className={extra.divider}>
                   <span>or</span>
                 </div>
 
-                <p className={styles.switchText}>
+                <p className={styles.registerText}>
                   New here?{" "}
-                  <NavLink to="/register" className={styles.switchLink}>
+                  <NavLink to="/register" className={styles.registerLink}>
                     Create an account
                   </NavLink>
                 </p>
@@ -182,8 +194,8 @@ function Login() {
             )}
           </form>
         </div>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 
