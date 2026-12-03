@@ -66,6 +66,7 @@ ALTER TABLE hotel_images ADD COLUMN IF NOT EXISTS mime_type VARCHAR(100);
 ALTER TABLE hotel_images ADD COLUMN IF NOT EXISTS is_cover BOOLEAN NOT NULL DEFAULT false;
 
 ALTER TABLE bookings DROP COLUMN IF EXISTS paid;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT NOW();
 
 CREATE TABLE IF NOT EXISTS payments (
   id SERIAL PRIMARY KEY,
@@ -92,3 +93,17 @@ CREATE TABLE IF NOT EXISTS favorites (
 
 CREATE INDEX IF NOT EXISTS idx_favorites_user_id ON favorites(user_id);
 CREATE INDEX IF NOT EXISTS idx_favorites_hotel_id ON favorites(hotel_id);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  hotel_id INTEGER NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
+  booking_id INTEGER REFERENCES bookings(id) ON DELETE SET NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, hotel_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_hotel_id ON reviews(hotel_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_user_id ON reviews(user_id);

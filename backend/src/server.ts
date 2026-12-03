@@ -9,6 +9,7 @@ import hotelImageRoutes from "./routes/hotelImageRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import favoriteRoutes from "./routes/favoriteRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
 
 import cors from "cors";
 
@@ -56,6 +57,7 @@ const startServer = async () => {
   app.use("/bookings", bookingRoutes);
   app.use("/payments", paymentRoutes);
   app.use("/favorites", favoriteRoutes);
+  app.use("/reviews", reviewRoutes);
 
   app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);

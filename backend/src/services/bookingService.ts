@@ -63,7 +63,10 @@ export const countBookedRooms = async (
   let sql = `SELECT COALESCE(SUM(number_of_rooms), 0)::int AS booked
      FROM bookings
      WHERE room_id = $1
-     AND status = 'approved'
+     AND (status = 'approved'
+       OR EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = bookings.id AND p.status = 'success')
+       OR (status = 'pending' AND created_at > NOW() - INTERVAL '30 minutes'
+         AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = bookings.id AND p.status = 'success')))
      AND check_in < $3
      AND check_out > $2`;
   if (excludeBookingId) {

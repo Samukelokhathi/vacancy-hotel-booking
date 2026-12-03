@@ -200,3 +200,10 @@ before running them.
     https://github.com/Samukelokhathi/vacancy-hotel-booking
 -   🔗 **Frontend README:** `../frontend/README.md`
 -   🔗 **Full-Stack README:** `../README.md`
+
+## Testing
+
+Install the backend test runner with `npm install -D vitest`.
+Run the tests once with `npm test`, or keep them running with `npm run test:watch`.
+
+The test suite mocks the database and checks booking availability SQL, authentication middleware, hotel input validation and review eligibility/authorization rules.

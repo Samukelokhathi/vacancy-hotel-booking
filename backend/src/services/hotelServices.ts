@@ -61,7 +61,9 @@ const hotelColumns = `id, name, description, address, city, latitude, longitude,
   price_per_night AS "pricePerNight",
   facilities, policies,
   created_by AS "createdBy",
-  created_at AS "createdAt"`;
+  created_at AS "createdAt",
+  (SELECT ROUND(AVG(rv.rating)::numeric, 1) FROM reviews rv WHERE rv.hotel_id = hotels.id) AS "averageRating",
+  (SELECT COUNT(*)::integer FROM reviews rv WHERE rv.hotel_id = hotels.id) AS "reviewCount"`;
 
 const coverImageSelect = `(
   SELECT url FROM hotel_images
