@@ -50,10 +50,6 @@ function Register() {
 
       <div className={styles.page}>
         <div className={styles.container}>
-          <NavLink to="/home" className={styles.logo}>
-            Vacancy Hotels
-          </NavLink>
-
           <div className={styles.welcomeText}>
             <h1 className={styles.title}>Create your account</h1>
             <p className={styles.subtitle}>

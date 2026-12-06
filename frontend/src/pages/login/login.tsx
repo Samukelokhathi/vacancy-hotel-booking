@@ -90,9 +90,6 @@ function Login() {
           </NavLink>
 
           <div className={styles.welcomeText}>
-            <h1 className={styles.title}>
-              {mode === "admin" ? "Admin sign in" : "Welcome back"}
-            </h1>
             <p className={styles.subtitle}>
               {mode === "admin"
                 ? "Manage hotels, rooms and reservations."
