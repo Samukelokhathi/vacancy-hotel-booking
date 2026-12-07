@@ -6,22 +6,24 @@ import {
 } from "../models/hotel.types.js";
 
 // reviewerName is "Name S." - we never send the reviewer's email or full surname
-const reviewColumns = `review.id,
-  review.user_id AS "userId",
-  review.hotel_id AS "hotelId",
-  review.rating,
-  review.comment,
-  review.created_at AS "createdAt",
-  review.updated_at AS "updatedAt",
-  TRIM(u.name || CASE WHEN u.surname <> '' THEN ' ' || LEFT(u.surname, 1) || '.' ELSE '' END) AS "reviewerName"`;
+const reviewColumns = `r.id,
+  r.user_id AS "userId",
+  r.hotel_id AS "hotelId",
+  r.rating,
+  r.comment,
+  r.created_at AS "createdAt",
+  r.updated_at AS "updatedAt",
+  // TRIM(u.name || CASE WHEN u.surname <> '' THEN ' ' || LEFT(u.surname, 1) || '.' ELSE '' END) AS "reviewerName"`;
 
-export const findReviewsByHotel = async (hotelId: number): Promise<Review[]> => {
+export const findReviewsByHotel = async (
+  hotelId: number,
+): Promise<Review[]> => {
   const { rows } = await query(
     `SELECT ${reviewColumns}
      FROM reviews r
-     JOIN users u ON u.id = review.user_id
-     WHERE review.hotel_id = $1
-     ORDER BY review.created_at DESC`,
+     JOIN users u ON u.id = r.user_id
+     WHERE r.hotel_id = $1
+     ORDER BY r.created_at DESC`,
     [hotelId],
   );
   return rows;
@@ -31,8 +33,8 @@ export const findReviewById = async (id: number): Promise<Review | null> => {
   const { rows } = await query(
     `SELECT ${reviewColumns}
      FROM reviews r
-     JOIN users u ON u.id = review.user_id
-     WHERE review.id = $1`,
+     JOIN users u ON u.id = r.user_id
+     WHERE r.id = $1`,
     [id],
   );
   return rows[0] || null;
@@ -75,7 +77,6 @@ export const deleteReview = async (id: number): Promise<boolean> => {
   return (rowCount ?? 0) > 0;
 };
 
-
 export const hasCompletedStay = async (
   userId: number,
   hotelId: number,
@@ -83,9 +84,9 @@ export const hasCompletedStay = async (
   const { rows } = await query(
     `SELECT 1
      FROM bookings b
-     JOIN rooms r ON review.id = b.room_id
+     JOIN rooms r ON r.id = b.room_id
      WHERE b.user_id = $1
-       AND review.hotel_id = $2
+       AND r.hotel_id = $2
        AND b.status = 'approved'
        AND b.check_out <= CURRENT_DATE
      LIMIT 1`,
@@ -93,7 +94,6 @@ export const hasCompletedStay = async (
   );
   return rows.length > 0;
 };
-
 
 const commentColumns = `c.id,
   c.user_id AS "userId",

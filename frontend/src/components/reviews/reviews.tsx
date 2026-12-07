@@ -22,14 +22,16 @@ function Stars({ value }: { value: number }) {
 }
 
 const formatMonth = (date: string) =>
-  new Date(date).toLocaleDateString("en-ZA", { month: "long", year: "numeric" });
+  new Date(date).toLocaleDateString("en-ZA", {
+    month: "long",
+    year: "numeric",
+  });
 
 export default function Reviews({ hotelId }: { hotelId: number }) {
   const { user, isAuthenticated } = useSelector(
     (state: RootState) => state.login,
   );
 
-  // ---------- star reviews (need a completed approved stay) ----------
   const [reviews, setReviews] = useState<Review[]>([]);
   const [summary, setSummary] = useState<ReviewSummary>({
     average: 0,
@@ -46,7 +48,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
   const [formError, setFormError] = useState("");
   const [formMessage, setFormMessage] = useState("");
 
-  // ---------- open comments (any logged-in user) ----------
   const [comments, setComments] = useState<HotelComment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [isPosting, setIsPosting] = useState(false);
@@ -60,7 +61,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
         reviews: Review[];
         summary: ReviewSummary;
       }>("/reviews", { params: { hotelId } });
-      // never trust the response shape, so a bad response can't crash the page
       setReviews(
         Array.isArray(response.data?.reviews) ? response.data.reviews : [],
       );
@@ -95,7 +95,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
     loadComments();
   }, [loadReviews, loadComments]);
 
-  // ask the server whether this user has a completed approved stay here
   useEffect(() => {
     if (!isAuthenticated) {
       setCanReview(false);
@@ -110,7 +109,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
       .catch(() => setCanReview(false));
   }, [hotelId, isAuthenticated]);
 
-  // when the user already reviewed this hotel, fill the form so they can edit it
   useEffect(() => {
     if (myReview) {
       setRating(myReview.rating);
@@ -205,7 +203,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
           : " No reviews yet"}
       </h2>
 
-      {/* ---------- rate your stay (completed approved stay only) ---------- */}
       {!isAuthenticated ? (
         <p className={styles.note}>
           <Link to="/login">Log in</Link> to comment. Guests with a completed
@@ -269,7 +266,6 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
         </p>
       )}
 
-      {/* ---------- guest reviews ---------- */}
       {isLoading ? (
         <p className={styles.muted}>Loading reviews...</p>
       ) : loadError ? (
