@@ -45,21 +45,22 @@ export default function Reviews({ hotelId }: { hotelId: number }) {
         reviews: Review[];
         summary: ReviewSummary;
       }>("/reviews", { params: { hotelId } });
-      setReviews(response.data.reviews);
-      setSummary(response.data.summary);
+      setReviews(
+        Array.isArray(response.data?.reviews) ? response.data.reviews : [],
+      );
+      setSummary(
+        typeof response.data?.summary?.count === "number"
+          ? response.data.summary
+          : { average: 0, count: 0 },
+      );
       setLoadError("");
     } catch (error) {
+      setReviews([]);
       setLoadError(getErrorMessage(error, "Could not load reviews."));
     } finally {
       setIsLoading(false);
     }
   }, [hotelId]);
-
-  useEffect(() => {
-    setIsLoading(true);
-    loadReviews();
-  }, [loadReviews]);
-
   useEffect(() => {
     if (myReview) {
       setRating(myReview.rating);
