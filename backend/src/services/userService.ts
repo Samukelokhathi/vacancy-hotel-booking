@@ -51,7 +51,7 @@ export const createUser = async (
 
 export const findAllUsers = async (): Promise<User[]> => {
   const { rows } = await query(
-    "SELECT id, email, role, name FROM users ORDER BY id DESC",
+    "SELECT id, email, role, name, surname, cellphone, createdat FROM users ORDER BY id DESC",
   );
   return rows;
 };
@@ -77,6 +77,20 @@ export const updateUser = async (
          WHERE id = $7
         RETURNING id, name, surname, cellphone, email, role, createdat`,
     [email, role, name, surname, cellphone, password ?? null, id],
+  );
+  return rows[0] || null;
+};
+
+export const updateUserRole = async (
+  id: number,
+  role: User["role"],
+): Promise<User | null> => {
+  const { rows } = await query(
+    `UPDATE users
+         SET role = $1
+         WHERE id = $2
+        RETURNING id, name, surname, cellphone, email, role, createdat`,
+    [role, id],
   );
   return rows[0] || null;
 };
