@@ -86,3 +86,19 @@ export interface Payment {
   status: "pending" | "success" | "failed";
   paidAt: string | null;
 }
+
+export interface Review {
+  id: number;
+  userId: number;
+  hotelId: number;
+  rating: number;
+  comment: string;
+  reviewerName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewSummary {
+  average: number;
+  count: number;
+}

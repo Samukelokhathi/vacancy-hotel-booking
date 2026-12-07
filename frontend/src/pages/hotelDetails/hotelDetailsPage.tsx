@@ -10,6 +10,7 @@ import DateRangeCalendar from "../../components/dateRangeCalendar/dateRangeCalen
 import BookingForm from "../../components/bookingForm/bookingForm";
 import FavoriteButton from "../../components/favoriteButton/favoriteButton";
 import Modal from "../../components/modal/modal";
+import Reviews from "../../components/reviews/reviews";
 import HotelMap from "../../components/hotelMap/hotelMap";
 import FacilityIcon from "../../components/facilityIcon/facilityIcon";
 import {
@@ -288,6 +289,8 @@ export default function HotelDetailsPage() {
           </div>
         </aside>
       </div>
+
+      <Reviews hotelId={hotel.id} />
 
       {/* ---------- location ---------- */}
       <section className={styles.wideSection}>

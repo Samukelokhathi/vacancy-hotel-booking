@@ -105,6 +105,7 @@ export interface PaymentDetails extends Payment {
   hotelName: string;
   roomType: string;
 }
+
 export interface Review {
   id: number;
   userId: number;
