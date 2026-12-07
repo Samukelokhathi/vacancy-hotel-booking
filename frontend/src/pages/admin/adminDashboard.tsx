@@ -219,7 +219,7 @@ export default function AdminDashboard() {
       return;
     }
     try {
-      await api.patch(`/auth/users/${targetUser.id}/role`, { role: "admin" });
+      await api.put(`/auth/users/${targetUser.id}/role`, { role: "admin" });
       setUsers((previousUsers) =>
         previousUsers.map((listedUser) =>
           listedUser.id === targetUser.id
