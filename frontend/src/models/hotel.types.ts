@@ -102,3 +102,13 @@ export interface ReviewSummary {
   average: number;
   count: number;
 }
+
+// ADDED: open comments (any logged-in user)
+export interface HotelComment {
+  id: number;
+  userId: number;
+  hotelId: number;
+  comment: string;
+  commenterName: string;
+  createdAt: string;
+}

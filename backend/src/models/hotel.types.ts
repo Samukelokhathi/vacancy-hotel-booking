@@ -122,7 +122,6 @@ export interface ReviewSummary {
   count: number;
 }
 
-// ADDED: open comments (any logged-in user, no rating)
 export interface HotelComment {
   id: number;
   userId: number;
