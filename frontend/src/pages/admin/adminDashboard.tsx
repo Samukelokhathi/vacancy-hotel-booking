@@ -211,18 +211,15 @@ export default function AdminDashboard() {
   const handleMakeAdmin = async (targetUser: User) => {
     if (targetUser.role === "admin") return;
     if (
-      !window.confirm(`Make ${targetUser.name} ${targetUser.surname} an admin?`)
+      // CHANGED: surname may be empty for some accounts, so trim the label
+      !window.confirm(
+        `Make ${`${targetUser.name} ${targetUser.surname ?? ""}`.trim()} an admin?`,
+      )
     ) {
       return;
     }
     try {
-      await api.put(`/auth/users/${targetUser.id}`, {
-        name: targetUser.name,
-        surname: targetUser.surname,
-        email: targetUser.email,
-        cellphone: targetUser.cellphone,
-        role: "admin",
-      });
+      await api.patch(`/auth/users/${targetUser.id}/role`, { role: "admin" });
       setUsers((previousUsers) =>
         previousUsers.map((listedUser) =>
           listedUser.id === targetUser.id

@@ -6,8 +6,6 @@ import { type AuthRequest } from "../middleware/authMiddleware.js";
 import { OAuth2Client, type TokenPayload } from "google-auth-library";
 import { type User } from "../models/hotel.types.js";
 
-
-
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const createToken = (user: User) =>
@@ -66,7 +64,9 @@ export const login = async (req: Request, res: Response) => {
 
     console.log(`User ${email} logged in successfully`);
     const { password: _pw, ...safeUser } = user;
-    return res.status(200).json({ message: "Login Successful", token, user: safeUser });
+    return res
+      .status(200)
+      .json({ message: "Login Successful", token, user: safeUser });
   } catch (error) {
     console.error("Login Error:", error);
     return res.status(500).json({ message: "Error logging in" });
@@ -161,6 +161,32 @@ export const updateUserById = async (req: AuthRequest, res: Response) => {
     res.status(200).json(updatedUser);
   } catch (error) {
     res.status(500).json({ message: "Error updating user" });
+  }
+};
+
+export const updateUserRole = async (req: Request, res: Response) => {
+  try {
+    const id = parseInt(String(req.params.id));
+    const { role } = req.body;
+
+    if (Number.isNaN(id)) {
+      return res.status(400).json({ message: "Invalid user id" });
+    }
+    if (role !== "admin" && role !== "client") {
+      return res
+        .status(400)
+        .json({ message: "Role must be 'admin' or 'client'" });
+    }
+
+    const updatedUser = await UserService.updateUserRole(id, role);
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error("Update Role Error:", error);
+    return res.status(500).json({ message: "Error updating user role" });
   }
 };
 
