@@ -31,7 +31,10 @@ export interface Hotel {
   reviewCount?: number;
 }
 
-export type HotelInput = Omit<Hotel, "id" | "createdBy" | "createdAt" | "coverImage" | "images">;
+export type HotelInput = Omit<
+  Hotel,
+  "id" | "createdBy" | "createdAt" | "coverImage" | "images"
+>;
 
 export interface Room {
   id: number;
@@ -102,25 +105,18 @@ export interface PaymentDetails extends Payment {
   hotelName: string;
   roomType: string;
 }
-
 export interface Review {
   id: number;
   userId: number;
   hotelId: number;
-  bookingId: number | null;
   rating: number;
   comment: string;
-  createdAt: string;
   reviewerName: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-export interface ReviewInput {
-  hotelId: number;
-  rating: number;
-  comment: string;
-}
-
-export interface ReviewDetails extends Review {
-  hotelName?: string;
-  guestName?: string;
+export interface ReviewSummary {
+  average: number;
+  count: number;
 }

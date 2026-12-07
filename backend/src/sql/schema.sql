@@ -94,15 +94,16 @@ CREATE TABLE IF NOT EXISTS favorites (
 CREATE INDEX IF NOT EXISTS idx_favorites_user_id ON favorites(user_id);
 CREATE INDEX IF NOT EXISTS idx_favorites_hotel_id ON favorites(hotel_id);
 
+
 CREATE TABLE IF NOT EXISTS reviews (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   hotel_id INTEGER NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
-  booking_id INTEGER REFERENCES bookings(id) ON DELETE SET NULL,
   rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
   comment TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id, hotel_id)
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, hotel_id) -- one review per user per hotel
 );
 
 CREATE INDEX IF NOT EXISTS idx_reviews_hotel_id ON reviews(hotel_id);
