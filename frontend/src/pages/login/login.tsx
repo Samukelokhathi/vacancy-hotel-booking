@@ -1,6 +1,4 @@
-// OAUTH UI: useEffect + useRef added to size the Google button to the card
 import { useEffect, useRef, useState } from "react";
-// OAUTH FIX: re-enabled the Google button import
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,32 +6,25 @@ import { useDispatch, useSelector } from "react-redux";
 import { Input } from "../../components/inputs/input";
 import Button from "../../components/button/button";
 import VideoBackground from "../../components/videoBackground/videoBackground";
-// base look is shared with the Register page, login.module.css only adds the extras
 import styles from "../register/registerPage.module.css";
 import extra from "./login.module.css";
 
 import type { RootState, AppDispatch } from "../../store/store";
-// OAUTH FIX: googleLogin thunk added to the import
 import { login, logout, googleLogin } from "../../store/loginSlice";
 
 type Mode = "client" | "admin";
 
-// the file lives in frontend/public/videos, so Vite serves it from "/videos/..."
 const VIDEO_SRC = "/videos/hotel_promo.mp4";
 
-// OAUTH FIX: only show the Google button when a real client ID is set.
-// The committed .env holds a placeholder ("your-client-id..."), which makes
-// Google show an "invalid client" error instead of the button.
+
 const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "";
 const GOOGLE_ENABLED =
   GOOGLE_CLIENT_ID.endsWith(".apps.googleusercontent.com") &&
   !GOOGLE_CLIENT_ID.startsWith("your-client-id");
 
-// OAUTH UI: Google's button is an iframe that only accepts a fixed pixel width,
-// and 400px is the most it allows
+
 const GOOGLE_MAX_WIDTH = 400;
 
-// OAUTH UI: say WHY the button is missing, instead of hiding it silently
 if (!GOOGLE_ENABLED) {
   console.warn(
     "Google sign-in is off: set VITE_GOOGLE_CLIENT_ID to your real Web client ID " +
@@ -49,8 +40,6 @@ function Login() {
   const [mode, setMode] = useState<Mode>("client");
   const [formError, setFormError] = useState("");
 
-  // OAUTH UI: measure the card's inner width so the Google button fills it
-  // like the "Login with Google" button in the reference design
   const googleWrapRef = useRef<HTMLDivElement>(null);
   const [googleWidth, setGoogleWidth] = useState(GOOGLE_MAX_WIDTH);
 
@@ -62,12 +51,10 @@ function Login() {
       setGoogleWidth(Math.min(GOOGLE_MAX_WIDTH, Math.floor(wrap.clientWidth)));
 
     measure();
-    // re-measure when the card changes size (phone rotation, window resize)
     const observer = new ResizeObserver(measure);
     observer.observe(wrap);
     return () => observer.disconnect();
-  }, [mode]); // the wrap only exists on the Guest tab, so re-run when the tab changes
-
+  }, [mode]); 
   // one handler for both inputs, it uses the input's `name`
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -78,7 +65,6 @@ function Login() {
     setFormError("");
   };
 
-  // admins go to the admin panel, everyone else to the home page
   const goToStart = (role: string) => {
     navigate(role === "admin" ? "/admin" : "/home", { replace: true });
   };
@@ -90,7 +76,6 @@ function Login() {
     try {
       const user = await dispatch(login(form)).unwrap();
 
-      // the Admin tab only lets real admins in
       if (mode === "admin" && user.role !== "admin") {
         dispatch(logout());
         setFormError("This account is not an admin account.");
