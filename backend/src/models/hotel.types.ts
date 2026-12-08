@@ -4,7 +4,7 @@ export interface User {
   id: number;
   name: string;
   surname: string;
-  cellphone: number;
+  cellphone: number | null;
   email: string;
   password: string;
   role: UserRole;
@@ -120,4 +120,13 @@ export interface Review {
 export interface ReviewSummary {
   average: number;
   count: number;
+}
+
+export interface HotelComment {
+  id: number;
+  userId: number;
+  hotelId: number;
+  comment: string;
+  commenterName: string;
+  createdAt: Date;
 }

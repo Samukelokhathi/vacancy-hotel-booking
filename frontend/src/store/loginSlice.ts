@@ -20,7 +20,6 @@ interface LogInState {
   isLoading: boolean;
   error: string | null;
 
-  // false until the first token check has finished, so protected pages wait
   authChecked: boolean;
 }
 
@@ -33,14 +32,12 @@ const initialState: LogInState = {
   authChecked: false,
 };
 
-// reads the user id from the token, then loads that user from the server
 const fetchUser = async (token: string): Promise<User> => {
   const { id } = jwtDecode<{ id: number }>(token);
   const response = await api.get<User>(`/auth/users/${id}`);
   return response.data;
 };
 
-// true when the saved token's expiry time has passed (checked without calling the API)
 const isTokenExpired = (token: string): boolean => {
   try {
     const { exp } = jwtDecode<{ exp?: number }>(token);
@@ -50,9 +47,7 @@ const isTokenExpired = (token: string): boolean => {
   }
 };
 
-// saves the token, then loads the user (normal login and Google login both use it)
 const finishLogin = async (token: string): Promise<User> => {
-  // saved first, so the axios interceptor can attach it to the next request
   localStorage.setItem("token", token);
   return fetchUser(token);
 };
@@ -63,7 +58,6 @@ export const login = createAsyncThunk<User, LoginData, { rejectValue: string }>(
 
   async (loginData, { rejectWithValue }) => {
     try {
-      // the server checks the password and returns a token
       const response = await api.post<{ message: string; token: string }>(
         "/auth/login",
         {
@@ -75,34 +69,29 @@ export const login = createAsyncThunk<User, LoginData, { rejectValue: string }>(
       return await finishLogin(response.data.token);
     } catch (error) {
       localStorage.removeItem("token");
-      // shows the backend's message, e.g. "Invalid email or password"
       return rejectWithValue(getErrorMessage(error, "Login failed"));
     }
   },
 );
 
-// GOOGLE LOGIN THUNK: sends Google's credential to our server,
-// which checks it with Google and answers with our own token
-// export const googleLogin = createAsyncThunk<
-//   User,
-//   string,
-//   { rejectValue: string }
-// >("auth/googleLogin", async (credential, { rejectWithValue }) => {
-//   try {
-//     const response = await api.post<{ message: string; token: string }>(
-//       "/auth/google",
-//       { credential },
-//     );
+export const googleLogin = createAsyncThunk<
+  User,
+  string,
+  { rejectValue: string }
+>("auth/googleLogin", async (credential, { rejectWithValue }) => {
+  try {
+    const response = await api.post<{ message: string; token: string }>(
+      "/auth/google",
+      { credential },
+    );
 
-//     return await finishLogin(response.data.token);
-//   } catch (error) {
-//     localStorage.removeItem("token");
-//     return rejectWithValue(getErrorMessage(error, "Google sign-in failed"));
-//   }
-// });
+    return await finishLogin(response.data.token);
+  } catch (error) {
+    localStorage.removeItem("token");
+    return rejectWithValue(getErrorMessage(error, "Google sign-in failed"));
+  }
+});
 
-// GET LOGGED-IN USER
-// This runs when the page is refreshed.
 export const getLoggedInUser = createAsyncThunk<
   User,
   void,
@@ -190,9 +179,10 @@ const Login = createSlice({
       .addCase(login.rejected, loginFailed)
 
       // LOGIN (Google)
-      // .addCase(googleLogin.pending, startLoading)
-      // .addCase(googleLogin.fulfilled, setUser)
-      // .addCase(googleLogin.rejected, loginFailed)
+      // OAUTH FIX: re-enabled, so Google login fills the same auth state as normal login
+      .addCase(googleLogin.pending, startLoading)
+      .addCase(googleLogin.fulfilled, setUser)
+      .addCase(googleLogin.rejected, loginFailed)
 
       // RESTORE USER (page refresh)
       .addCase(getLoggedInUser.pending, (state) => {

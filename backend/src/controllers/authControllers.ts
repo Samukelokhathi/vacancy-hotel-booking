@@ -6,7 +6,10 @@ import { type AuthRequest } from "../middleware/authMiddleware.js";
 import { OAuth2Client, type TokenPayload } from "google-auth-library";
 import { type User } from "../models/hotel.types.js";
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+// OAUTH FIX: created WITHOUT a client ID. This file is imported before
+// dotenv.config() runs in server.ts, so process.env.GOOGLE_CLIENT_ID is still
+// empty at this point. The ID is read inside googleLogin instead (see below).
+const googleClient = new OAuth2Client();
 
 const createToken = (user: User) =>
   jwt.sign(
@@ -79,15 +82,26 @@ export const googleLogin = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Google credential is required" });
   }
 
+  // OAUTH FIX: read the client ID now (env is loaded) and fail closed if it is
+  // missing. With no audience, verifyIdToken SKIPS the audience check and would
+  // accept a Google token issued to ANY app, not just ours.
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    console.error("Google Login Error: GOOGLE_CLIENT_ID is not set on the server");
+    return res.status(500).json({ message: "Google sign-in is not configured" });
+  }
+
   // 1. check the token really came from Google, for our app
   let payload: TokenPayload | undefined;
   try {
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID!,
+      audience: clientId, // OAUTH FIX: was process.env.GOOGLE_CLIENT_ID! (could be undefined)
     });
     payload = ticket.getPayload();
   } catch (error) {
+    // OAUTH FIX: log the reason (expired token, wrong client ID...) so Render logs show it
+    console.error("Google token verification failed:", error);
     return res.status(401).json({ message: "Invalid Google sign-in" });
   }
 
@@ -98,6 +112,7 @@ export const googleLogin = async (req: Request, res: Response) => {
   // 2. find the user, or create a new client account
   try {
     let user = await UserService.findUserByEmail(payload.email);
+    // existing email/password accounts are linked by email (safe: email_verified is checked above)
     if (!user) {
       user = await UserService.createGoogleUser(
         payload.email,
@@ -106,6 +121,8 @@ export const googleLogin = async (req: Request, res: Response) => {
       );
     }
 
+    // OAUTH FIX: same success log as the normal login, to help debugging
+    console.log(`User ${payload.email} logged in with Google`);
     return res
       .status(200)
       .json({ message: "Login Successful", token: createToken(user) });

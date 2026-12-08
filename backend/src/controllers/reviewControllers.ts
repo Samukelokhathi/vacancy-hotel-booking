@@ -1,96 +1,176 @@
-import type { Request, Response } from "express";
-import type { AuthRequest } from "../middleware/authMiddleware.js";
+import { type Request, type Response } from "express";
 import * as reviewService from "../services/reviewService.js";
+import * as hotelService from "../services/hotelServices.js";
+import { type AuthRequest } from "../middleware/authMiddleware.js";
 
-const validHotelId = (value: unknown) => {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
-};
+const MAX_COMMENT_LENGTH = 1000;
 
-export const getReviews = async (req: Request, res: Response) => {
+export const getHotelReviews = async (req: Request, res: Response) => {
+  const hotelId = Number(req.query.hotelId);
+  if (!hotelId || Number.isNaN(hotelId)) {
+    return res.status(400).json({ message: "hotelId is required" });
+  }
+
   try {
-    const hotelId = validHotelId(req.query.hotelId);
-    if (!hotelId) return res.status(400).json({ message: "Valid hotelId is required" });
-    return res.status(200).json(await reviewService.findReviewsByHotel(hotelId));
+    const [reviews, summary] = await Promise.all([
+      reviewService.findReviewsByHotel(hotelId),
+      reviewService.getReviewSummary(hotelId),
+    ]);
+    return res.status(200).json({ reviews, summary });
   } catch (error) {
-    console.error("Reviews Error:", error);
-    return res.status(500).json({ message: "Could not load reviews" });
+    console.error("Get Reviews Error:", error);
+    return res.status(500).json({ message: "Error retrieving reviews" });
   }
 };
 
-export const getReviewSummary = async (req: Request, res: Response) => {
+// POST /reviews  { hotelId, rating, comment }  (logged-in users WITH a completed stay)
+export const addReview = async (req: AuthRequest, res: Response) => {
+  const hotelId = Number(req.body.hotelId);
+  const rating = Number(req.body.rating);
+  const comment =
+    typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+
+  if (!hotelId || Number.isNaN(hotelId)) {
+    return res.status(400).json({ message: "hotelId is required" });
+  }
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: "Rating must be 1 to 5 stars" });
+  }
+  if (comment.length > MAX_COMMENT_LENGTH) {
+    return res.status(400).json({
+      message: `Comment must be ${MAX_COMMENT_LENGTH} characters or less`,
+    });
+  }
+
   try {
-    const hotelId = validHotelId(req.query.hotelId);
-    if (!hotelId) return res.status(400).json({ message: "Valid hotelId is required" });
-    return res.status(200).json(await reviewService.getSummary(hotelId));
+    const hotel = await hotelService.findHotelById(hotelId);
+    if (!hotel) {
+      return res.status(404).json({ message: "Hotel not found" });
+    }
+    const stayed = await reviewService.hasCompletedStay(req.user!.id, hotelId);
+    if (!stayed) {
+      return res.status(403).json({
+        message: "A completed approved stay is required to review this hotel",
+      });
+    }
+    const review = await reviewService.saveReview(
+      req.user!.id,
+      hotelId,
+      rating,
+      comment,
+    );
+    return res.status(201).json(review);
   } catch (error) {
-    console.error("Review Summary Error:", error);
-    return res.status(500).json({ message: "Could not load review summary" });
+    console.error("Add Review Error:", error);
+    return res.status(500).json({ message: "Error saving review" });
   }
 };
 
-export const getCanReview = async (req: AuthRequest, res: Response) => {
-  try {
-    const hotelId = validHotelId(req.query.hotelId);
-    if (!hotelId) return res.status(400).json({ message: "Valid hotelId is required" });
-    return res.status(200).json({ canReview: !!(await reviewService.canUserReview(req.user!.id, hotelId)) });
-  } catch (error) {
-    console.error("Can Review Error:", error);
-    return res.status(500).json({ message: "Could not check review eligibility" });
+// DELETE /reviews/:id  (the author, or an admin)
+export const removeReview = async (req: AuthRequest, res: Response) => {
+  const id = parseInt(String(req.params.id));
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ message: "Invalid review id" });
   }
-};
 
-export const createReview = async (req: AuthRequest, res: Response) => {
   try {
-    const hotelId = validHotelId(req.body.hotelId);
-    const rating = Number(req.body.rating);
-    const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
-    if (!hotelId || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length > 1000)
-      return res.status(400).json({ message: "Provide a hotel, a rating from 1 to 5 and a comment under 1000 characters" });
-    if (await reviewService.hasUserReviewed(req.user!.id, hotelId))
-      return res.status(409).json({ message: "You have already reviewed this hotel" });
-    const booking = await reviewService.canUserReview(req.user!.id, hotelId);
-    if (!booking) return res.status(403).json({ message: "A completed approved stay is required to review this hotel" });
-    return res.status(201).json(await reviewService.createReview(req.user!.id, { hotelId, rating, comment }, booking.id));
-  } catch (error: any) {
-    if (error?.code === "23505") return res.status(409).json({ message: "You have already reviewed this hotel" });
-    console.error("Create Review Error:", error);
-    return res.status(500).json({ message: "Could not create review" });
-  }
-};
-
-export const updateReview = async (req: AuthRequest, res: Response) => {
-  try {
-    const id = parseInt(String(req.params.id));
-    const rating = Number(req.body.rating);
-    const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
-    if (!Number.isInteger(id) || id < 1 || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length > 1000)
-      return res.status(400).json({ message: "Invalid review details" });
-    const review = await reviewService.updateReview(id, req.user!.id, rating, comment);
-    return review ? res.status(200).json(review) : res.status(404).json({ message: "Review not found" });
-  } catch (error) {
-    console.error("Update Review Error:", error);
-    return res.status(500).json({ message: "Could not update review" });
-  }
-};
-
-export const deleteReview = async (req: AuthRequest, res: Response) => {
-  try {
-    const id = parseInt(String(req.params.id));
-    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid review ID" });
-    const existing = await reviewService.findReviewById(id);
-    if (!existing) return res.status(404).json({ message: "Review not found" });
-    if (req.user!.role !== "admin" && existing.userId !== req.user!.id)
-      return res.status(403).json({ message: "You cannot delete this review" });
+    const review = await reviewService.findReviewById(id);
+    if (!review) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+    if (req.user!.role !== "admin" && review.userId !== req.user!.id) {
+      return res.status(403).json({ message: "Access denied" });
+    }
     await reviewService.deleteReview(id);
-    return res.status(200).json({ message: "Review deleted" });
+    return res.status(200).json({ message: "Review deleted", id });
   } catch (error) {
     console.error("Delete Review Error:", error);
-    return res.status(500).json({ message: "Could not delete review" });
+    return res.status(500).json({ message: "Error deleting review" });
   }
 };
 
-export const getAllReviews = async (_req: AuthRequest, res: Response) => {
-  try { return res.status(200).json(await reviewService.findAllReviews()); }
-  catch (error) { console.error("All Reviews Error:", error); return res.status(500).json({ message: "Could not load reviews" }); }
+// ADDED: GET /reviews/eligibility?hotelId=1  (logged-in) -> { canReview }
+export const getReviewEligibility = async (req: AuthRequest, res: Response) => {
+  const hotelId = Number(req.query.hotelId);
+  if (!hotelId || Number.isNaN(hotelId)) {
+    return res.status(400).json({ message: "hotelId is required" });
+  }
+
+  try {
+    const canReview = await reviewService.hasCompletedStay(
+      req.user!.id,
+      hotelId,
+    );
+    return res.status(200).json({ canReview });
+  } catch (error) {
+    console.error("Eligibility Error:", error);
+    return res.status(500).json({ message: "Error checking eligibility" });
+  }
+};
+
+export const getHotelComments = async (req: Request, res: Response) => {
+  const hotelId = Number(req.query.hotelId);
+  if (!hotelId || Number.isNaN(hotelId)) {
+    return res.status(400).json({ message: "hotelId is required" });
+  }
+
+  try {
+    const comments = await reviewService.findCommentsByHotel(hotelId);
+    return res.status(200).json(comments);
+  } catch (error) {
+    console.error("Get Comments Error:", error);
+    return res.status(500).json({ message: "Error retrieving comments" });
+  }
+};
+
+export const addHotelComment = async (req: AuthRequest, res: Response) => {
+  const hotelId = Number(req.body.hotelId);
+  const comment =
+    typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+
+  if (!hotelId || Number.isNaN(hotelId)) {
+    return res.status(400).json({ message: "hotelId is required" });
+  }
+  if (!comment) {
+    return res.status(400).json({ message: "Comment cannot be empty" });
+  }
+  if (comment.length > MAX_COMMENT_LENGTH) {
+    return res.status(400).json({
+      message: `Comment must be ${MAX_COMMENT_LENGTH} characters or less`,
+    });
+  }
+
+  try {
+    const hotel = await hotelService.findHotelById(hotelId);
+    if (!hotel) {
+      return res.status(404).json({ message: "Hotel not found" });
+    }
+    const saved = await reviewService.addComment(req.user!.id, hotelId, comment);
+    return res.status(201).json(saved);
+  } catch (error) {
+    console.error("Add Comment Error:", error);
+    return res.status(500).json({ message: "Error saving comment" });
+  }
+};
+
+  export const removeHotelComment = async (req: AuthRequest, res: Response) => {
+  const id = parseInt(String(req.params.id));
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ message: "Invalid comment id" });
+  }
+
+  try {
+    const existing = await reviewService.findCommentById(id);
+    if (!existing) {
+      return res.status(404).json({ message: "Comment not found" });
+    }
+    if (req.user!.role !== "admin" && existing.userId !== req.user!.id) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+    await reviewService.deleteComment(id);
+    return res.status(200).json({ message: "Comment deleted", id });
+  } catch (error) {
+    console.error("Delete Comment Error:", error);
+    return res.status(500).json({ message: "Error deleting comment" });
+  }
 };

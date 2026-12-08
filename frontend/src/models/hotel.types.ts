@@ -5,7 +5,7 @@ export interface User {
   name: string;
   surname: string;
   email: string;
-  cellphone: string | number;
+  cellphone: string | number | null;
   password?: string;
   role: UserRole;
   createdat?: string;
@@ -101,4 +101,14 @@ export interface Review {
 export interface ReviewSummary {
   average: number;
   count: number;
+}
+
+// ADDED: open comments (any logged-in user)
+export interface HotelComment {
+  id: number;
+  userId: number;
+  hotelId: number;
+  comment: string;
+  commenterName: string;
+  createdAt: string;
 }
