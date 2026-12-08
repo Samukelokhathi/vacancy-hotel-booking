@@ -5,7 +5,7 @@ export interface User {
   name: string;
   surname: string;
   email: string;
-  cellphone: string | number;
+  cellphone: string | number | null;
   password?: string;
   role: UserRole;
   createdat?: string;
